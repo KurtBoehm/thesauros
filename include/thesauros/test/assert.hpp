@@ -13,6 +13,7 @@
 
 #if __cpp_lib_stacktrace >= 202011L
 #include <print>
+#include <stacktrace>
 #endif
 
 #include "thesauros/format.hpp"
