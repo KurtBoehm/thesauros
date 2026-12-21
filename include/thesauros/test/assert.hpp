@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <source_location>
+#include <version>
 
 #if __cpp_lib_stacktrace >= 202011L
 #include <print>
