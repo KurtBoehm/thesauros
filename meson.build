@@ -19,6 +19,21 @@ if not meson.is_subproject()
   endif
 endif
 
+stacktrace_cpp = '''
+#include <print>
+#include <stacktrace>
+int main() {
+  std::print("{}\n", std::stacktrace::current());
+}
+'''
+stdcppexp = cpp.find_library('stdc++exp', required: false)
+if not cpp.links(stacktrace_cpp) and cpp.links(
+  stacktrace_cpp,
+  dependencies: stdcppexp,
+)
+  thes_deps += [stdcppexp]
+endif
+
 fmt_sub = subproject('fmt', default_options: ['default_library=static'])
 fmt_dep = fmt_sub.get_variable('fmt_dep')
 
