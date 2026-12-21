@@ -10,6 +10,9 @@ project(
   default_options: ['cpp_std=c++23', 'warning_level=3'],
 )
 
+cpp = meson.get_compiler('cpp')
+thes_deps = []
+
 if not meson.is_subproject()
   # On macOS, _Static_assert is used in system headers, which GCC does not
   # support in C++ mode
@@ -57,6 +60,7 @@ inc_dir = include_directories('include')
 thesauros_core_dep = declare_dependency(
   include_directories: inc_dir,
   compile_args: cpp_args,
+  dependencies: thes_deps,
 )
 
 # `macropolis`, `reflection` and everything using their macros: `io`,
