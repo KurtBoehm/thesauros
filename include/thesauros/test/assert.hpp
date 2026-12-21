@@ -7,7 +7,6 @@
 #ifndef INCLUDE_THESAUROS_TEST_ASSERT_HPP
 #define INCLUDE_THESAUROS_TEST_ASSERT_HPP
 
-#include <cstdio>
 #include <cstdlib>
 #include <source_location>
 #include <version>
@@ -16,8 +15,6 @@
 #include <print>
 #include <stacktrace>
 #endif
-
-#include "thesauros/format.hpp"
 
 namespace thes::test {
 #define THES_ALWAYS_ASSERT(expr) ((expr) ? void(0) : ::thes::test::assert_fail(#expr, [] {}))
@@ -46,7 +43,7 @@ struct StackTrace {
 inline void assert_fail(const char* assertion, auto fun,
                         const std::source_location location = std::source_location::current(),
                         [[maybe_unused]] const StackTrace& trace = StackTrace::current()) {
-  fmt::print(stderr, "Assertion “{}” failed in {} @ {}:{}:{}\n", assertion,
+  std::print(stderr, "Assertion “{}” failed in {} @ {}:{}:{}\n", assertion,
              location.function_name(), location.file_name(), location.line(), location.column());
 #if __cpp_lib_stacktrace >= 202011L
   std::print(stderr, "Stack Trace: {}\n", trace);
