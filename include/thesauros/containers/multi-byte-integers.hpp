@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <bit>
-#include <cassert>
 #include <compare>
 #include <concepts>
 #include <cstddef>
@@ -29,6 +28,7 @@
 #include "thesauros/iterator/facade.hpp"
 #include "thesauros/iterator/reverse-facade.hpp"
 #include "thesauros/macropolis/inlining.hpp"
+#include "thesauros/test/assert.hpp"
 #include "thesauros/types/type-transformations.hpp"
 #include "thesauros/utility/integral-value.hpp"
 #include "thesauros/utility/value-optional.hpp"
@@ -179,7 +179,7 @@ struct MultiByteIntegersBase {
     /** Stores `value` at the referenced location. */
     const IntRef& operator=(Value value) const { // NOLINT(*assig*)
       if constexpr (!IsOptional) {
-        assert(value == (value & mask));
+        THES_ASSERT(value == (value & mask));
       }
       store(ptr_, value);
       return *this;
@@ -292,7 +292,7 @@ struct MultiByteIntegersBase {
     {
       return Value{*this}.is_empty();
     }
-    /** Returns the stored value; asserts that a value is present. */
+    /** Returns the stored value; THES_ASSERTs that a value is present. */
     [[nodiscard]] BaseValue value() const
     requires(IsOptional)
     {
@@ -397,7 +397,7 @@ struct MultiByteIntegersBase {
 
   private:
     [[nodiscard]] Ref deref() const {
-      assert(ptr_ != nullptr);
+      THES_ASSERT(ptr_ != nullptr);
       if constexpr (IsConst) {
         return load(ptr_);
       } else {
@@ -429,7 +429,7 @@ struct MultiByteIntegersBase {
     [[nodiscard]] Diff sub(const auto& other) const {
       static constexpr Diff eb = element_bytes;
       const Diff diff = ptr_ - other.ptr_;
-      assert(diff % eb == 0);
+      THES_ASSERT(diff % eb == 0);
       return diff / eb;
     }
 
@@ -557,7 +557,7 @@ struct MultiByteIntegersBase {
 
   /** Returns the element at index `i`, as a mutable reference if `self` allows it. */
   [[nodiscard]] decltype(auto) operator[](this auto&& self, Size i) {
-    assert(i < self.size());
+    THES_ASSERT(i < self.size());
     if constexpr (const_access<decltype(self)>) {
       return load(self.span().data() + byte_size(i));
     } else {
@@ -567,7 +567,7 @@ struct MultiByteIntegersBase {
 
   /** Returns the first element, as a mutable reference if `self` allows it. */
   [[nodiscard]] decltype(auto) front(this auto&& self) {
-    assert(self.size() > 0);
+    THES_ASSERT(self.size() > 0);
     if constexpr (const_access<decltype(self)>) {
       return load(self.span().data());
     } else {
@@ -577,7 +577,7 @@ struct MultiByteIntegersBase {
 
   /** Returns the last element, as a mutable reference if `self` allows it. */
   [[nodiscard]] decltype(auto) back(this auto&& self) {
-    assert(self.size() > 0);
+    THES_ASSERT(self.size() > 0);
     if constexpr (const_access<decltype(self)>) {
       return load(self.span().data() + byte_size(self.size() - 1));
     } else {
@@ -610,7 +610,7 @@ struct MultiByteIntegersBase {
   /** Returns a view of the half-open index range `[begin, end)`, mutable if `self` is. */
   [[nodiscard]] auto sub_view(this auto&& self, Size begin, Size end) {
     using Result = std::conditional_t<const_access<decltype(self)>, ConstView, MutableView>;
-    assert(end >= begin);
+    THES_ASSERT(end >= begin);
     return Result{self.span().data() + byte_size(begin), end - begin};
   }
 
@@ -759,7 +759,7 @@ struct MultiByteIntegerArray
   /** Appends `value` as the new last element, growing the array if necessary. */
   void push_back(Value value) {
     const Size size = byte_size(storage().size());
-    assert(array().size() == size + 2 * padding_bytes);
+    THES_ASSERT(array().size() == size + 2 * padding_bytes);
 
     array().expand(array().size() + element_bytes);
     ++storage().size();
@@ -769,7 +769,7 @@ struct MultiByteIntegerArray
 
   /** Removes the last element. */
   void pop_back() {
-    assert(array().size() == Storage::effective_allocation(storage().size()));
+    THES_ASSERT(array().size() == Storage::effective_allocation(storage().size()));
     --storage().size();
     array().shrink(array().size() - element_bytes);
   }
@@ -861,7 +861,7 @@ struct MultiByteIntegerArray
   iterator insert_any(const_iterator pos, Size ins_size, Size pad_end = 0) {
     const std::ptrdiff_t offset = pos.raw() - span().data();
     const Size old_bsize = byte_size(storage().size());
-    assert(array().size() == old_bsize + 2 * padding_bytes);
+    THES_ASSERT(array().size() == old_bsize + 2 * padding_bytes);
 
     const Size size = ins_size + pad_end;
     if (size == 0) {
@@ -944,7 +944,7 @@ struct MultiByteIntegerArray
    * an iterator to the element that followed the erased range.
    */
   iterator erase(const_iterator first, const_iterator last) {
-    assert(first <= last);
+    THES_ASSERT(first <= last);
     const std::ptrdiff_t offset = first.raw() - span().data();
     const Size erase_bytes = *safe_cast<Size>(last.raw() - first.raw());
     if (erase_bytes == 0) {

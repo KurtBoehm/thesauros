@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KurtBoehm/eutaxis/refs/heads/main/schemata/cpp.json
 ignore_parent_header:
   - src/resources
   - test/algorithms
@@ -23,4 +24,3 @@ ignore_parent_header:
   - test/types
   - test/utility
 license: MPL-2.0
-skip_meson: true

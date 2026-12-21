@@ -1,5 +1,6 @@
 build=build
-SETUP_BASE=meson setup -Dbuild_tests=true -Dbuild_bench=true --wrap-mode=forcefallback
+bench=true
+SETUP_BASE=meson setup -Dbuild_tests=true -Dbuild_bench=$(bench) --wrap-mode=forcefallback
 
 clear:
 	rm -rf $(build)
